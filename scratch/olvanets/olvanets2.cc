@@ -1736,19 +1736,14 @@ void idClient()
 	{
 		if (scenario == "urban")
 		{
-			if (density == "low")
-			{
-				// allowedNumbers = {0, 1, 14, 15, 16, 17, 2, 24, 25, 26, 3, 40, 41, 42, 43};
-				allowedNumbers = {0, 1, 3, 6, 7, 11, 12, 19, 20, 24, 25, 29, 30, 37, 38}; // Ids existentes no .rou.xml do sumo no limite de nós < 50 validos
-			}
-			else if (density == "medium")
+			if (density == "low" || density == "medium" || density == "high")
 			{
 				if (!traceFile.empty() &&
 					traceFile.size() >= 4 &&
 					traceFile.substr(traceFile.size() - 4) == ".tcl" &&
 					traceFile != scenario + "-" + density + ".tcl")
 				{
-					// Identifica automaticamente as motocicletas do TCL
+					// Identifica automaticamente o CSV da rodada
 					std::string nomeCsv = traceFile;
 
 					nomeCsv.replace(
@@ -1756,50 +1751,37 @@ void idClient()
 						4,
 						"_mapeamento.csv");
 
+					// Carrega os IDs das motocicletas do CSV
 					allowedNumbers = carregarMotosDoCsv(tracePath + nomeCsv);
 
-					std::cout << "[CLIENTES] Motocicletas carregadas do CSV: "
+					std::cout << "[CLIENTES] Densidade: " << density
+							  << " | CSV: " << tracePath + nomeCsv
+							  << " | Motocicletas carregadas: "
 							  << allowedNumbers.size() << std::endl;
 
 					if (allowedNumbers.empty())
 					{
 						std::cerr << "[ERRO] Nenhuma motocicleta encontrada em: "
 								  << tracePath + nomeCsv << std::endl;
+
 						std::exit(EXIT_FAILURE);
 					}
 				}
 				else
 				{
-					// Vetor ORIGINAL do Mediu
-					allowedNumbers = {
-						8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
-						22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
-						36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
-						50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63,
-						64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77,
-						78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91,
-						92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
-						105, 106, 107, 108, 109, 112, 113, 114, 115, 116, 117,
-						118, 119, 120, 121, 122, 123, 125, 126, 128, 129, 130,
-						131, 132, 133, 134, 135, 136, 137, 138, 139, 141, 142,
-						144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 156};
+					std::cerr << "[ERRO] Selecao automatica de motocicletas "
+							  << "requer TCL personalizado e CSV de mapeamento."
+							  << std::endl;
+
+					std::exit(EXIT_FAILURE);
 				}
-
-				motorcycleNodes.clear();
-
-				for (auto id : allowedNumbers)
-					motorcycleNodes.insert(id);
 			}
-			else if (density == "high")
+			else
 			{
-				allowedNumbers = {8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
-								  28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
-								  48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67,
-								  68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87,
-								  88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105,
-								  106, 107, 108, 109, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123,
-								  125, 126, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 141, 142,
-								  144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 156};
+				std::cerr << "[ERRO] Densidade nao suportada: "
+						  << density << std::endl;
+
+				std::exit(EXIT_FAILURE);
 			}
 		}
 
